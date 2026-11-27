@@ -1,9 +1,9 @@
+from peewee import IntegrityError
 from prettytable import PrettyTable
 
 from negocio.negocio_proveedores import (
     borrar_proveedor,
     buscar_proveedor_por_id,
-    buscar_proveedor_por_rut,
     crear_proveedor,
     editar_proveedor,
     obtener_proveedores,
@@ -98,6 +98,8 @@ def menu_proveedores():
                     print('Proveedor eliminado correctamente.')
                 else:
                     print('No se pudo eliminar el proveedor.')
+            except IntegrityError:
+                print('El registro está asociado a otros datos y no se puede eliminar.')
             except ValueError:
                 print('Debe ingresar un ID válido.')
         elif opcion == '5':

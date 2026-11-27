@@ -2,6 +2,8 @@ import re
 
 def validar_rut(rut):
     rut_limpio = rut.replace('.', '').replace('-', '')
+    if not re.fullmatch(r'[0-9]{1,8}[0-9kK]', rut_limpio):
+        return False
     dig_ver = rut_limpio[-1]
     num_rut = rut_limpio[:-1]
     rut_invertido = num_rut[::-1]

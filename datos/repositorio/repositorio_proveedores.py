@@ -2,7 +2,8 @@ from datos.modelos.proveedor import Proveedor
 
 
 def guardar_proveedor(proveedor: Proveedor):
-    return proveedor.save()
+    proveedor.save()
+    return proveedor
 
 
 def listar_proveedores():
@@ -11,10 +12,6 @@ def listar_proveedores():
 
 def proveedor_por_id(id_proveedor):
     return Proveedor.get_or_none(Proveedor.id_proveedor == id_proveedor)
-
-
-def proveedor_por_rut(rut_proveedor):
-    return Proveedor.get_or_none(Proveedor.rut_proveedor == rut_proveedor)
 
 
 def actualizar_proveedor(id_proveedor, rut_proveedor=None, razon_social=None,

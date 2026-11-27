@@ -1,9 +1,9 @@
 from peewee import AutoField, BooleanField, CharField
 
-from datos.models import BaseModel
+from datos.model_base import ModelBase
 
 
-class Almacen(BaseModel):
+class Almacen(ModelBase):
     id_almacen = AutoField()
     nombre_almacen = CharField()
     direccion = CharField()

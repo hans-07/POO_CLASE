@@ -1,13 +1,12 @@
 from datetime import datetime
 
-from peewee import AutoField, CharField, DateTimeField, DecimalField, IntegerField
+from peewee import AutoField, CharField, DateTimeField, DecimalField
 
-from datos.models import BaseModel
+from datos.model_base import ModelBase
 
 
-class Salida(BaseModel):
+class Salida(ModelBase):
     id_salida = AutoField()
-    id_movimiento = IntegerField(index=True)
     fecha_hora = DateTimeField(default=datetime.now)
     motivo = CharField()
     monto_total = DecimalField(decimal_places=2, max_digits=12, default=0.00)
@@ -15,6 +14,3 @@ class Salida(BaseModel):
 
     class Meta:
         table_name = 'salidas'
-
-    def registrar_salida(self):
-        return self.save()

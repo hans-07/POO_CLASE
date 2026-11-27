@@ -1,4 +1,5 @@
-CREATE DATABASE IF NOT EXISTS pyme_db;
+DROP DATABASE IF EXISTS pyme_db;
+CREATE DATABASE pyme_db CHARACTER SET utf8mb4;
 USE pyme_db;
 
 -- Tabla paises
@@ -123,6 +124,5 @@ CREATE TABLE usuarios(
     fecha_incorporacion DATE NOT NULL,
     habilitado TINYINT NOT NULL DEFAULT 1,
 
-    CONSTRAINT pk_usuarios PRIMARY KEY (id_usuario),
-    -- CONSTRAINT fk_usuarios_paises FOREIGN KEY (pais) REFERENCES paises(id_pais)
-) COMMENT = 'Tabla de usuarios de sistema. Administradores de bibliotecas y lectores';
+    CONSTRAINT pk_usuarios PRIMARY KEY (id_usuario)
+) COMMENT = 'Usuarios del sistema de inventario';

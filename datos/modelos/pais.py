@@ -1,18 +1,15 @@
-from datos.conexion import base_datos
-from peewee import Model, AutoField, CharField, BooleanField
+from peewee import AutoField, BooleanField, CharField
 
-database = base_datos()
+from datos.model_base import ModelBase
 
-class BaseModel(Model):
-    class Meta:
-        database = database
 
-class Pais(BaseModel):
+class Pais(ModelBase):
     id_pais = AutoField()
-    nombre = CharField(max_length=60)
-    nacionalidad = CharField(max_length=30)
-    iso_2 = CharField(max_length=2,null=True)
-    iso_3 = CharField(max_length=3,null=True)
+    nombre = CharField(max_length=50, column_name='pais')
+    nacionalidad = CharField(max_length=50, null=True)
+    iso_2 = CharField(max_length=2, column_name='iso2')
+    iso_3 = CharField(max_length=3, column_name='iso3')
+    habilitado = BooleanField(default=True)
 
     class Meta:
         table_name = 'paises'

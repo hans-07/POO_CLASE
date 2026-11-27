@@ -1,9 +1,9 @@
 from peewee import AutoField, CharField
 
-from datos.models import BaseModel
+from datos.model_base import ModelBase
 
 
-class Proveedor(BaseModel):
+class Proveedor(ModelBase):
     id_proveedor = AutoField()
     rut_proveedor = CharField(max_length=12, unique=True)
     razon_social = CharField()

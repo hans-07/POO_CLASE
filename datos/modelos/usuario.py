@@ -1,22 +1,19 @@
-from datos.conexion import base_datos
-from peewee import Model, AutoField, CharField, IntegerField, DateField, BooleanField
+from peewee import AutoField, BooleanField, CharField, DateField, ForeignKeyField, IntegerField
 
-database = base_datos()
+from datos.model_base import ModelBase
+from datos.modelos.pais import Pais
 
-class BaseModel(Model):
-    class Meta:
-        database = database
 
-class Usuario(BaseModel):
+class Usuario(ModelBase):
     id_usuario = AutoField()
-    rut = CharField(max_length=12)
-    nombre = CharField(max_length=25,null=False)
-    apellido = CharField(max_length=25,null=False)
-    correo = CharField(max_length=255,null=False)
-    pais = IntegerField(index=True,null=True)
+    rut = CharField(max_length=12, null=True, unique=True)
+    nombre = CharField(max_length=25)
+    apellido = CharField(max_length=25)
+    correo = CharField(max_length=255, unique=True)
+    pais = ForeignKeyField(Pais, column_name='pais', null=True, backref='usuarios')
     fecha_nacimiento = DateField(null=True)
-    genero = IntegerField(null=False)
-    fecha_incorporacion = DateField(null=False)
+    genero = IntegerField()
+    fecha_incorporacion = DateField()
     habilitado = BooleanField(default=True)
     password = CharField(max_length=60, null=True)
 

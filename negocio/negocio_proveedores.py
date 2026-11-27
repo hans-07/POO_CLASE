@@ -3,7 +3,6 @@ from datos.repositorio.repositorio_proveedores import (
     eliminar_proveedor,
     listar_proveedores,
     proveedor_por_id,
-    proveedor_por_rut,
     guardar_proveedor,
 )
 
@@ -31,10 +30,6 @@ def obtener_proveedores():
 
 def buscar_proveedor_por_id(id_proveedor):
     return proveedor_por_id(id_proveedor)
-
-
-def buscar_proveedor_por_rut(rut_proveedor):
-    return proveedor_por_rut(rut_proveedor)
 
 
 def editar_proveedor(id_proveedor, rut_proveedor=None, razon_social=None,

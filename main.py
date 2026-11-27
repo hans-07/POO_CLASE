@@ -1,3 +1,5 @@
-from presentacion import menu_principal
+from presentacion.presentacion_usuarios import login_usuario
 
-menu_principal()
+
+if __name__ == '__main__':
+    login_usuario()

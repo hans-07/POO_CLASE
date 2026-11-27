@@ -1,30 +1,33 @@
-import sys
-
-from datos import main_menu, nombre_app, version_app
+from auxiliares.auxiliar import nombre_app, version_app
 from presentacion.menu_almacenes import menu_almacenes
 from presentacion.menu_productos import menu_productos
 from presentacion.menu_proveedores import menu_proveedores
+from presentacion.presentacion_usuarios import menu_usuarios
 
 
-def menu_principal():
-    print(f'\n{nombre_app} - {version_app}')
-    print('=' * len(nombre_app))
+def menu_principal(id_sesion):
+    titulo = f'{nombre_app} {version_app}'
+    print(f'\n{titulo}')
+    print('=' * len(titulo))
 
     while True:
-        print('\n=== MENÚ PRINCIPAL ===')
-        for clave, valor in main_menu.items():
-            print(f'[{clave}] {valor}')
+        print('[1] - Gestión de productos')
+        print('[2] - Gestión de almacenes')
+        print('[3] - Gestión de proveedores')
+        print('[4] - Cerrar sesión')
+        print('[5] - Gestión de usuarios')
 
-        opcion_usuario = input('\nSeleccione una opción [1-4]: ')
-
-        if opcion_usuario == '1':
-            menu_productos()
-        elif opcion_usuario == '2':
-            menu_almacenes()
-        elif opcion_usuario == '3':
-            menu_proveedores()
-        elif opcion_usuario == '4':
-            print('\nSaliendo del sistema...')
-            sys.exit()
-        else:
-            print('\nOpción inválida. Intente nuevamente.')
+        match input('Ingrese una opción [1-5]: ').strip():
+            case '1':
+                menu_productos()
+            case '2':
+                menu_almacenes()
+            case '3':
+                menu_proveedores()
+            case '4':
+                print('Cerrar Sesión')
+                return
+            case '5':
+                menu_usuarios(id_sesion)
+            case _:
+                print('Opción ingresada no corresponde. Ingrese nuevamente.')

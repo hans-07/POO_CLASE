@@ -1,4 +1,7 @@
+from peewee import IntegrityError
 from prettytable import PrettyTable
+
+from presentacion.menu_inventario import menu_ubicaciones, menu_entradas, menu_salidas
 
 from negocio.negocio_almacenes import (
     borrar_almacen,
@@ -39,9 +42,12 @@ def menu_almacenes():
         print('[2] Crear almacén')
         print('[3] Actualizar almacén')
         print('[4] Eliminar almacén')
-        print('[5] Volver')
+        print('[5] Ubicaciones de almacén')
+        print('[6] Entradas')
+        print('[7] Salidas')
+        print('[8] Volver')
 
-        opcion = input('\nSeleccione una opción [1-5]: ')
+        opcion = input('\nSeleccione una opción [1-8]: ')
 
         if opcion == '1':
             mostrar_almacenes()
@@ -88,9 +94,17 @@ def menu_almacenes():
                     print('Almacén eliminado correctamente.')
                 else:
                     print('No se pudo eliminar el almacén.')
+            except IntegrityError:
+                print('El registro está asociado a otros datos y no se puede eliminar.')
             except ValueError:
                 print('Debe ingresar un ID válido.')
         elif opcion == '5':
+            menu_ubicaciones()
+        elif opcion == '6':
+            menu_entradas()
+        elif opcion == '7':
+            menu_salidas()
+        elif opcion == '8':
             return
         else:
             print('Opción inválida.')

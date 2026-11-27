@@ -1,1 +1,1 @@
-from .auxiliar import main_menu, nombre_app, version_app
+from auxiliares.auxiliar import nombre_app, version_app

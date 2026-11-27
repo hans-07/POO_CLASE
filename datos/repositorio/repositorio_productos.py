@@ -1,14 +1,16 @@
-from decimal import Decimal
-
+from datos.modelos.categoria import Categoria
 from datos.modelos.producto import Producto
+from datos.modelos.proveedor import Proveedor
 
 
 def guardar_producto(producto: Producto):
-    return producto.save()
+    producto.save(only=producto.dirty_fields if producto.id_producto else None)
+    return producto
 
 
 def listar_productos():
-    return list(Producto.select().order_by(Producto.id_producto.asc()))
+    return list(Producto.select(Producto, Categoria, Proveedor).join(Categoria)
+                .switch(Producto).join(Proveedor).order_by(Producto.id_producto))
 
 
 def producto_por_id(id_producto):
@@ -24,16 +26,15 @@ def actualizar_producto(id_producto, nombre=None, descripcion=None, precio_venta
     if nombre is not None:
         producto.nombre = nombre
     if descripcion is not None:
-        producto.descripcion = descripcion
+        producto.descripcion = descripcion or None
     if precio_venta is not None:
-        producto.precio_venta = Decimal(str(precio_venta))
+        producto.precio_venta = precio_venta
     if categoria is not None:
         producto.categoria = categoria
     if proveedor_principal is not None:
         producto.proveedor_principal = proveedor_principal
 
-    producto.save()
-    return producto
+    return guardar_producto(producto)
 
 
 def eliminar_producto(id_producto):

@@ -1,61 +1,66 @@
-from datos.repositorio.repositorio_usuarios import listado_usuarios_habilitados,guardar_usuario
-from prettytable import PrettyTable
+from datetime import date, datetime
+
+import bcrypt
+
 from datos.modelos.usuario import Usuario
-from datetime import datetime
+from datos.repositorio.repositorio_usuarios import (
+    guardar_usuario, listar_usuarios, usuario_por_correo, usuario_por_id, usuario_por_rut,
+)
 
-def cargar_usuarios(tabla: PrettyTable):
-    usuarios = listado_usuarios_habilitados()
-    tabla.field_names = ['Id','RUT','Nombre Completo','Correo','Origen','Fecha Nacimiento','Género','Fecha Incorporación']
 
-    if usuarios:
-        for usuario in usuarios:
-            nombre_completo = f'{usuario.nombre} {usuario.apellido}'
-            genero_usuario = ''
-            match usuario.genero:
-                case 184:
-                    genero_usuario = 'Masculino'
-                case 185:
-                    genero_usuario = 'Femenino'
-                case 186:
-                    genero_usuario = 'Otro'
-    
-            tabla.add_row([
-                usuario.id_usuario, 
-                usuario.rut, 
-                nombre_completo, 
-                usuario.correo, 
-                usuario.pais,
-                usuario.fecha_nacimiento,
-                genero_usuario,
-                usuario.fecha_incorporacion])
+GENEROS = {'1': 184, '2': 185, '3': 186}
 
-    return tabla
 
-def crear_usuario(str_rut, str_nombre, str_apellido, str_correo, id_pais, str_fecha_nacimiento, genero, str_contrasenia):
-    nuevo_usuario = Usuario()
-    nuevo_usuario.rut = str_rut
-    nuevo_usuario.nombre = str_nombre
-    nuevo_usuario.apellido = str_apellido
-    nuevo_usuario.correo = str_correo
-    nuevo_usuario.pais = id_pais
-    
-    if str_fecha_nacimiento == '':
-        nuevo_usuario.fecha_nacimiento = None
-    else:        
-        nuevo_usuario.fecha_nacimiento = datetime.strptime(str_fecha_nacimiento, "%d/%m/%Y")
-    
-    match genero:
-        case '1':
-            genero = 184
-        case '2':
-            genero = 185
-        case '3':
-            genero = 186
+def buscar_usuario_correo(correo):
+    return usuario_por_correo(correo.strip().lower())
 
-    nuevo_usuario.genero = genero
-    nuevo_usuario.fecha_incorporacion = datetime.now()
-    nuevo_usuario.habilitado = True
-    nuevo_usuario.password = str_contrasenia
-    usuario = guardar_usuario(nuevo_usuario)
-    if usuario == 1:
-        print(f'Usuario gurdado con éxito {nuevo_usuario.nombre} con ID: {nuevo_usuario.id_usuario}')
+
+def obtener_usuarios():
+    return listar_usuarios()
+
+
+def buscar_usuario_id(id_usuario):
+    return usuario_por_id(id_usuario)
+
+
+def actualizar_usuario(usuario, nombre, apellido, correo):
+    existente = buscar_usuario_correo(correo)
+    if existente and existente.id_usuario != usuario.id_usuario:
+        return False
+    usuario.nombre = nombre
+    usuario.apellido = apellido
+    usuario.correo = correo
+    guardar_usuario(usuario)
+    return True
+
+
+def deshabilitar_usuario(usuario):
+    usuario.habilitado = False
+    guardar_usuario(usuario)
+
+
+def crear_usuario(str_rut, str_nombre, str_apellido, str_correo,
+                  str_fecha_nacimiento, genero, str_contrasenia):
+    rut = str_rut.strip().replace('.', '').replace('-', '').upper()
+    correo = str_correo.strip().lower()
+    if usuario_por_rut(rut) or buscar_usuario_correo(correo):
+        raise ValueError('El RUT o correo ya está registrado.')
+    return guardar_usuario(Usuario(
+        rut=rut, nombre=str_nombre, apellido=str_apellido, correo=correo,
+        fecha_nacimiento=datetime.strptime(str_fecha_nacimiento, '%d/%m/%Y').date()
+        if str_fecha_nacimiento else None,
+        genero=GENEROS[genero], fecha_incorporacion=date.today(),
+        password=bcrypt.hashpw(str_contrasenia.encode(), bcrypt.gensalt()).decode(),
+    ))
+
+
+def comprobar_contrasenia(usuario, contrasenia):
+    hash_guardado = usuario.password
+    if not hash_guardado or len(contrasenia.encode()) > 72:
+        return False
+    if isinstance(hash_guardado, str):
+        hash_guardado = hash_guardado.encode()
+    try:
+        return bcrypt.checkpw(contrasenia.encode(), hash_guardado)
+    except ValueError:
+        return False

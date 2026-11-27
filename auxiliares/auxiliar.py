@@ -1,11 +1,2 @@
-nombre_app = 'pyme'
+nombre_app = 'Sistema de Gestión de Inventario'
 version_app = 'v1.0.0'
-
-#main_menu={
-#    '1':'Gestión Biblioteca',
-#    '2':'Gestión Libros',
-#    '3':'Gestión Préstamos',
-#    '4':'Salir'
-#}
-
-mensaje_error_orm = 'Ha ocurrido un error: '

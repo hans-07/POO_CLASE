@@ -1,4 +1,7 @@
+from peewee import IntegrityError
 from prettytable import PrettyTable
+
+from presentacion.menu_inventario import menu_categorias, menu_alternativos
 
 from negocio.negocio_productos import (
     borrar_producto,
@@ -24,9 +27,9 @@ def _mostrar_tabla_productos(productos):
             producto.id_producto,
             producto.nombre,
             producto.descripcion or '-',
-            f'${float(producto.precio_venta):,.2f}',
-            producto.categoria,
-            producto.proveedor_principal,
+            f'${producto.precio_venta:,.2f}',
+            producto.categoria.nombre_categoria,
+            producto.proveedor_principal.razon_social,
         ])
     print(tabla)
 
@@ -48,9 +51,11 @@ def menu_productos():
         print('[2] Crear producto')
         print('[3] Actualizar producto')
         print('[4] Eliminar producto')
-        print('[5] Volver')
+        print('[5] Categorías')
+        print('[6] Proveedores alternativos')
+        print('[7] Volver')
 
-        opcion = input('\nSeleccione una opción [1-5]: ')
+        opcion = input('\nSeleccione una opción [1-7]: ')
 
         if opcion == '1':
             mostrar_productos()
@@ -58,7 +63,7 @@ def menu_productos():
             try:
                 nombre = input('Nombre: ').strip()
                 descripcion = input('Descripción: ').strip()
-                precio = float(input('Precio de venta: ').strip())
+                precio = input('Precio de venta: ').strip()
                 categoria = int(input('ID de categoría: ').strip())
                 proveedor = int(input('ID de proveedor principal: ').strip())
 
@@ -77,18 +82,18 @@ def menu_productos():
                     continue
 
                 nombre = input(f'Nuevo nombre [{producto.nombre}]: ').strip() or producto.nombre
-                descripcion = input(f'Nueva descripción [{producto.descripcion or "-"}]: ').strip()
-                precio = input(f'Nuevo precio [{float(producto.precio_venta):,.2f}]: ').strip()
-                categoria = input(f'Nueva categoría [{producto.categoria}]: ').strip()
-                proveedor = input(f'Nuevo proveedor [{producto.proveedor_principal}]: ').strip()
+                descripcion = input(f'Nueva descripción (- para borrar) [{producto.descripcion or "-"}]: ').strip()
+                precio = input(f'Nuevo precio [{producto.precio_venta:,.2f}]: ').strip()
+                categoria = input(f'Nueva categoría [{producto.categoria_id}]: ').strip()
+                proveedor = input(f'Nuevo proveedor [{producto.proveedor_principal_id}]: ').strip()
 
                 producto_actualizado = editar_producto(
                     producto_id,
                     nombre=nombre,
-                    descripcion=descripcion if descripcion else producto.descripcion,
-                    precio_venta=float(precio) if precio else float(producto.precio_venta),
-                    categoria=int(categoria) if categoria else producto.categoria,
-                    proveedor_principal=int(proveedor) if proveedor else producto.proveedor_principal,
+                    descripcion='' if descripcion == '-' else descripcion or None,
+                    precio_venta=precio or None,
+                    categoria=int(categoria) if categoria else None,
+                    proveedor_principal=int(proveedor) if proveedor else None,
                 )
                 print(f'Producto actualizado correctamente: {producto_actualizado.id_producto}')
             except ValueError:
@@ -112,9 +117,15 @@ def menu_productos():
                     print('Producto eliminado correctamente.')
                 else:
                     print('No se pudo eliminar el producto.')
+            except IntegrityError:
+                print('El registro está asociado a otros datos y no se puede eliminar.')
             except ValueError:
                 print('Debe ingresar un ID válido.')
         elif opcion == '5':
+            menu_categorias()
+        elif opcion == '6':
+            menu_alternativos()
+        elif opcion == '7':
             return
         else:
             print('Opción inválida.')

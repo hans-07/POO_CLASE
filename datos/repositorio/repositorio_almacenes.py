@@ -2,7 +2,8 @@ from datos.modelos.almacen import Almacen
 
 
 def guardar_almacen(almacen: Almacen):
-    return almacen.save()
+    almacen.save()
+    return almacen
 
 
 def listar_almacenes():
