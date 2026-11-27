@@ -6,6 +6,7 @@ Aplicación de consola en Python con MySQL y Peewee. Sigue la estructura de
 ## Integrantes
 
 - Hans Parra
+- Salomon Obando
 
 ## Estructura
 
