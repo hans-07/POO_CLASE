@@ -1,4 +1,5 @@
 import maskpass
+from prettytable import PrettyTable
 from peewee import IntegrityError
 
 from auxiliares.auxiliar import nombre_app, version_app
@@ -52,11 +53,26 @@ def datos_usuario(correo):
 
 
 def mostrar_usuarios():
-    print('ID | RUT | Nombre | Correo | Estado')
+    tabla_usuario = PrettyTable()
+    tabla_usuario.field_names = [
+        'ID',
+        'RUT',
+        'NOMBRE',
+        'APELLIDO',
+        'CORREO',
+        'ESTADO'
+    ]
     for usuario in obtener_usuarios():
         estado = 'Habilitado' if usuario.habilitado else 'Deshabilitado'
-        print(f'{usuario.id_usuario} | {usuario.rut or "-"} | {usuario.nombre} '
-              f'{usuario.apellido} | {usuario.correo} | {estado}')
+        tabla_usuario.add_row([
+            usuario.id_usuario,
+            usuario.rut or "-",
+            usuario.nombre,
+            usuario.apellido,
+            usuario.correo,
+            estado
+        ])
+    print(tabla_usuario)
 
 
 def seleccionar_usuario():
